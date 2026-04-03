@@ -1,0 +1,20 @@
+[
+  {
+    "server_name": "weather",
+    "transport_type": "streamable-http",
+    "url": "http://localhost:8001/mcp",
+    "skill_md_path": "mcp_skills/weather/SKILL.md"
+  },
+  {
+    "server_name": "meta-search",
+    "transport_type": "streamable-http",
+    "url": "http://localhost:8000/meta_search/mcp",
+    "skill_md_path": "mcp_skills/meta-search/SKILL.md"
+  },
+  {
+    "server_name": "time-server",
+    "transport_type": "streamable-http",
+    "url": "http://localhost:8005/mcp",
+    "skill_md_path": "mcp_skills/time-server/SKILL.md"
+  }
+]

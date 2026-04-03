@@ -1,0 +1,115 @@
+# 编辑器/IDE
+.vscode/
+.idea/
+
+
+# ==============================
+# 🐍 Python 专属
+# ==============================
+# 字节码 & 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境（任选其一保留，其他注释掉）
+.venv/
+
+# 测试 & 覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.coveragerc
+nosetests.xml
+coverage.xml
+
+# Jupyter
+.ipynb_checkpoints
+*.ipynb
+
+# ==============================
+# 🔒 安全敏感文件（重点！）
+# ==============================
+# 环境变量（严格忽略所有变体）
+.env
+.env.local
+.env.production
+.env.*.local
+.env.*.production
+.envrc
+
+# 但保留示例模板（供团队参考）
+!.env.example
+!.env.template
+!.env.sample
+
+# 密钥/证书
+*.pem
+*.key
+*.crt
+*.cert
+id_rsa
+id_ed25519
+*.p12
+*.pfx
+
+# 数据库（本地开发用）
+*.db
+*.sqlite
+*.sqlite3
+db.sqlite3
+
+# 日志 & 临时文件
+*.log
+logs/
+*.tmp
+*.bak
+*.pid
+profile_default/
+ipython_config.py
+
+# ==============================
+# 📦 依赖管理
+# ==============================
+# Pip
+pip-log.txt
+pip-delete-this-directory.txt
+requirements.txt.lock
+
+# Poetry
+poetry.lock  # ⚠️ 注意：Poetry 项目通常应提交此文件！按需注释
+.pypoetry/
+
+# Pipenv
+Pipfile.lock  # ⚠️ 注意：Pipenv 项目通常应提交此文件！按需注释
+
+# ==============================
+# 🌱 团队协作增强（可选）
+# ==============================
+# 保留以下文件供新成员快速上手（取消注释启用）
+# .env.example
+# docker-compose.override.yml.example
+# config/settings/local.py.example
+
+# ==============================
+# 🚫 显式不忽略（覆盖上级规则）
+# ==============================
+# 示例：若需提交某个 .env 文件（极不推荐！仅特殊场景）
+# !.env.development.example.idea/

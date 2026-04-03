@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills 智能体 · 聊天</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Skills 智能体 · 聊天</h1>
+    <div class="header-actions">
+      <button type="button" id="workspaceBtn" class="config-btn" title="工作区文件管理">📁 工作区</button>
+      <button type="button" id="configBtn" class="config-btn" title="MCP 服务器配置">⚙️ MCP 配置</button>
+    </div>
+  </header>
+  <main class="messages" id="messages">
+    <p class="empty-hint">在下方输入消息开始对话（流式输出）</p>
+  </main>
+  <div class="input-area">
+    <div class="input-row">
+      <textarea id="input" placeholder="输入消息…" rows="1"></textarea>
+      <button type="button" id="send">发送</button>
+    </div>
+    <p class="status" id="status"></p>
+  </div>
+
+  <!-- MCP 配置模态框 -->
+  <div id="configModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>MCP 服务器配置</h2>
+        <button type="button" class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="serverList" class="server-list"></div>
+        <button type="button" id="addServerBtn" class="add-btn">+ 添加服务器</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelConfig" class="btn-secondary">取消</button>
+        <button type="button" id="saveConfig" class="btn-primary">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace 工作区模态框 -->
+  <div id="workspaceModal" class="modal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2>📁 工作区文件管理</h2>
+        <button type="button" class="modal-close" id="closeWorkspaceModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="workspace-toolbar">
+          <div class="breadcrumb" id="workspaceBreadcrumb">
+            <span class="breadcrumb-root" data-path="">工作区</span>
+          </div>
+          <div class="workspace-actions">
+            <button type="button" id="uploadFileBtn" class="btn-secondary">📤 上传文件</button>
+            <button type="button" id="createDirBtn" class="btn-secondary">📂 新建文件夹</button>
+          </div>
+        </div>
+        <div id="workspaceFileList" class="file-list">
+          <p class="loading">加载中...</p>
+        </div>
+        <input type="file" id="fileInput" style="display: none;">
+      </div>
+      <div class="modal-footer">
+        <div class="workspace-info" id="workspaceInfo"></div>
+        <button type="button" id="closeWorkspace" class="btn-secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
