@@ -17,7 +17,6 @@ class SkillProperties:
     compatibility: Optional[str] = None
     allowed_tools: Optional[str] = None
     source: Optional[str] = None       # 如 "mcp" 表示来源于 MCP 服务器
-    mcp_server: Optional[str] = None   # 当 source=="mcp" 时，对应 mcp_config.json 中的 server_name
     metadata: Optional[dict] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
@@ -35,8 +34,6 @@ class SkillProperties:
             result["allowed_tools"] = self.allowed_tools
         if self.source:
             result["source"] = self.source
-        if self.mcp_server:
-            result["mcp_server"] = self.mcp_server
         if self.metadata:
             result["metadata"] = self.metadata
         return result

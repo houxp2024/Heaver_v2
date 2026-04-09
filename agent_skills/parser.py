@@ -73,12 +73,11 @@ def load_metadata(skill_md_path: Path) -> SkillProperties:
         compatibility=metadata.get("compatibility"),
         allowed_tools=metadata.get("allowed-tools"),
         source=metadata.get("source"),
-        mcp_server=metadata.get("mcp_server"),
         metadata={
             k: v for k, v in metadata.items()
             if k not in (
                 "name", "description", "license", "compatibility", "allowed-tools",
-                "source", "mcp_server",
+                "source",
             )
         } or None,
     )

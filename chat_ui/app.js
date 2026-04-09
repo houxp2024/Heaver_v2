@@ -3,8 +3,151 @@
   const inputEl = document.getElementById("input");
   const sendBtn = document.getElementById("send");
   const statusEl = document.getElementById("status");
+  const newChatBtn = document.getElementById("newChatBtn");
+  const threadListEl = document.getElementById("threadList");
+  const sidebarToggle = document.getElementById("sidebarToggle");
+  const sidebar = document.getElementById("sidebar");
 
   const API_BASE = "";
+
+  // ── thread_id 管理 ──
+  function generateThreadId() {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) {
+      return crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  var currentThreadId = generateThreadId();
+  var isNewThread = true; // 标记当前是否为未发送消息的新对话
+
+  // ── 侧边栏 toggle ──
+  sidebarToggle.addEventListener("click", function () {
+    sidebar.classList.toggle("collapsed");
+  });
+
+  // ── 对话列表管理 ──
+  function loadThreadList() {
+    fetch(API_BASE + "/api/threads")
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var threads = data.threads || [];
+        renderThreadList(threads);
+      })
+      .catch(function (err) {
+        console.error("加载对话列表失败:", err);
+      });
+  }
+
+  function renderThreadList(threads) {
+    if (threads.length === 0 && isNewThread) {
+      threadListEl.innerHTML = '<p class="sidebar-empty">暂无对话</p>';
+      return;
+    }
+    var html = "";
+    threads.forEach(function (t) {
+      var active = t.thread_id === currentThreadId ? " active" : "";
+      html += '<div class="thread-item' + active + '" data-thread-id="' + t.thread_id + '">' +
+        '<span class="thread-item-title">' + escapeHtml(t.title) + '</span>' +
+        '<button class="thread-item-delete" data-thread-id="' + t.thread_id + '" title="删除对话">&times;</button>' +
+        '</div>';
+    });
+    threadListEl.innerHTML = html;
+
+    // 绑定点击切换
+    threadListEl.querySelectorAll(".thread-item").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.target.classList.contains("thread-item-delete")) return;
+        var tid = this.getAttribute("data-thread-id");
+        switchThread(tid);
+      });
+    });
+
+    // 绑定删除
+    threadListEl.querySelectorAll(".thread-item-delete").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var tid = this.getAttribute("data-thread-id");
+        deleteThread(tid);
+      });
+    });
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement("div");
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+  }
+
+  function switchThread(threadId) {
+    currentThreadId = threadId;
+    isNewThread = false;
+    // 加载该 thread 的消息
+    messagesEl.innerHTML = '<p class="empty-hint">加载中...</p>';
+    fetch(API_BASE + "/api/threads/" + encodeURIComponent(threadId) + "/messages")
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var messages = data.messages || [];
+        messagesEl.innerHTML = "";
+        if (messages.length === 0) {
+          messagesEl.innerHTML = '<p class="empty-hint">在下方输入消息开始对话（流式输出）</p>';
+        } else {
+          messages.forEach(function (m) {
+            appendMessage(m.role, m.content);
+          });
+        }
+        // 更新侧边栏高亮
+        threadListEl.querySelectorAll(".thread-item").forEach(function (el) {
+          el.classList.toggle("active", el.getAttribute("data-thread-id") === threadId);
+        });
+        setStatus("", false);
+        sendBtn.disabled = false;
+      })
+      .catch(function (err) {
+        messagesEl.innerHTML = '<p class="empty-hint">加载失败</p>';
+        console.error("加载对话失败:", err);
+      });
+  }
+
+  function deleteThread(threadId) {
+    if (!confirm("确定要删除这个对话吗？")) return;
+    fetch(API_BASE + "/api/threads/" + encodeURIComponent(threadId), {
+      method: "DELETE"
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.success) {
+          // 如果删除的是当前对话，新建一个
+          if (threadId === currentThreadId) {
+            newChat();
+          }
+          loadThreadList();
+        }
+      })
+      .catch(function (err) {
+        console.error("删除对话失败:", err);
+      });
+  }
+
+  function newChat() {
+    currentThreadId = generateThreadId();
+    isNewThread = true;
+    messagesEl.innerHTML = '<p class="empty-hint">在下方输入消息开始对话（流式输出）</p>';
+    setStatus("", false);
+    inputEl.value = "";
+    inputEl.focus();
+    sendBtn.disabled = false;
+    // 取消侧边栏高亮
+    threadListEl.querySelectorAll(".thread-item").forEach(function (el) {
+      el.classList.remove("active");
+    });
+  }
+
+  newChatBtn.addEventListener("click", newChat);
 
   function setStatus(text, isError) {
     statusEl.textContent = text;
@@ -72,7 +215,7 @@
     fetch(API_BASE + "/api/chat/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: raw, history: history }),
+      body: JSON.stringify({ message: raw, history: history, thread_id: currentThreadId }),
     })
       .then(function (res) {
         if (!res.ok) throw new Error(res.statusText);
@@ -105,6 +248,8 @@
                     finishAssistantMessage();
                     setStatus("", false);
                     sendBtn.disabled = false;
+                    isNewThread = false;
+                    loadThreadList(); // 刷新侧边栏对话列表
                   }
                 } catch (e) {}
               }
@@ -534,4 +679,7 @@
       closeWorkspaceModalFn();
     }
   });
+
+  // ── 页面加载时初始化对话列表 ──
+  loadThreadList();
 })();

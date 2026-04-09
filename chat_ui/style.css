@@ -22,8 +22,124 @@ body {
   background: var(--bg);
   color: var(--text);
   height: 100vh;
+  overflow: hidden;
+}
+
+/* ── App Layout: 侧边栏 + 主内容区 ── */
+.app-layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* ── 侧边栏 ── */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--header-bg);
+  color: var(--header-text);
   display: flex;
   flex-direction: column;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  transition: margin-left 0.25s ease;
+}
+.sidebar.collapsed {
+  margin-left: -260px;
+}
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-header h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.sidebar-new-btn {
+  padding: 0.3rem 0.7rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sidebar-new-btn:hover {
+  background: var(--accent-hover);
+}
+.sidebar-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0;
+}
+.sidebar-empty {
+  text-align: center;
+  color: rgba(255,255,255,0.4);
+  padding: 2rem 1rem;
+  font-size: 0.85rem;
+}
+.thread-item {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.75);
+  transition: background 0.15s;
+  gap: 0.5rem;
+}
+.thread-item:hover {
+  background: rgba(255,255,255,0.08);
+}
+.thread-item.active {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
+.thread-item-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-item-delete {
+  display: none;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 0.2rem;
+  flex-shrink: 0;
+}
+.thread-item:hover .thread-item-delete {
+  display: block;
+}
+.thread-item-delete:hover {
+  color: #f66;
+}
+
+/* ── 侧边栏 toggle 按钮 ── */
+.sidebar-toggle {
+  background: none;
+  border: none;
+  color: var(--header-text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  margin-right: 0.5rem;
+}
+.sidebar-toggle:hover {
+  opacity: 0.8;
+}
+
+/* ── 主内容区 ── */
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .header {

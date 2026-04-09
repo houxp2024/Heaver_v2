@@ -13,7 +13,7 @@ MAX_DESCRIPTION_LENGTH = 1024
 ALLOWED_FIELDS = {
     "name", "description", "license",
     "allowed-tools", "metadata", "compatibility",
-    "source", "mcp_server",
+    "source",
 }
 
 

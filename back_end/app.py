@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from back_end.chat_agent import stream_chat
+from back_end.chat_agent import stream_chat, list_threads, get_thread_messages, delete_thread
 from langchain_main import _WORKSPACE_PATH
 
 app = FastAPI(title="Skills 智能体聊天", description="流式对话接口")
@@ -39,6 +39,7 @@ if _CHAT_UI.is_dir():
 class StreamRequest(BaseModel):
     message: str = Field(..., min_length=1, description="用户输入")
     history: list[dict] = Field(default_factory=list, description="此前轮次 [{\"role\":\"user\"|\"assistant\",\"content\":\"...\"}]")
+    thread_id: Optional[str] = Field(None, description="对话线程 ID，用于 checkpoint 持久化会话")
 
 
 class ChatRequest(BaseModel):
@@ -77,6 +78,7 @@ async def chat_stream(body: StreamRequest):
             user_message=body.message,
             history=body.history if body.history else None,
             skills_base=_ROOT,
+            thread_id=body.thread_id,
         ):
             yield chunk
     return StreamingResponse(
@@ -111,6 +113,49 @@ async def chat(body: ChatRequest):
                 pass
     return {"reply": "".join(full_content)}
 
+
+# ========================================
+# 对话管理 API（thread_id / checkpoint）
+# ========================================
+
+@app.get("/api/threads")
+async def api_list_threads():
+    """列出所有对话线程。"""
+    try:
+        threads = list_threads()
+        return {"threads": threads}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to list threads: {e}")
+
+
+@app.get("/api/threads/{thread_id}/messages")
+async def api_get_thread_messages(thread_id: str):
+    """获取指定对话线程的消息历史。"""
+    try:
+        messages = get_thread_messages(thread_id)
+        return {"thread_id": thread_id, "messages": messages}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to get messages: {e}")
+
+
+@app.delete("/api/threads/{thread_id}")
+async def api_delete_thread(thread_id: str):
+    """删除指定对话线程。"""
+    try:
+        ok = delete_thread(thread_id)
+        if ok:
+            return {"success": True, "deleted": thread_id}
+        else:
+            raise HTTPException(status_code=500, detail="Failed to delete thread")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to delete thread: {e}")
+
+
+# ========================================
+# MCP 配置管理 API
+# ========================================
 
 @app.get("/api/mcp-config")
 async def get_mcp_config():

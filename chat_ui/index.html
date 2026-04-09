@@ -4,25 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Skills 智能体 · 聊天</title>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=3">
 </head>
 <body>
-  <header class="header">
-    <h1>Skills 智能体 · 聊天</h1>
-    <div class="header-actions">
-      <button type="button" id="workspaceBtn" class="config-btn" title="工作区文件管理">📁 工作区</button>
-      <button type="button" id="configBtn" class="config-btn" title="MCP 服务器配置">⚙️ MCP 配置</button>
+  <div class="app-layout">
+    <!-- 侧边栏：对话列表 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>对话列表</h2>
+        <button type="button" id="newChatBtn" class="sidebar-new-btn" title="新建对话">+ 新对话</button>
+      </div>
+      <div class="sidebar-list" id="threadList">
+        <p class="sidebar-empty">暂无对话</p>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <div class="main-area">
+      <header class="header">
+        <button type="button" id="sidebarToggle" class="sidebar-toggle" title="切换侧边栏">☰</button>
+        <h1>Skills 智能体 · 聊天</h1>
+        <div class="header-actions">
+          <button type="button" id="workspaceBtn" class="config-btn" title="工作区文件管理">📁 工作区</button>
+          <button type="button" id="configBtn" class="config-btn" title="MCP 服务器配置">⚙️ MCP 配置</button>
+        </div>
+      </header>
+      <main class="messages" id="messages">
+        <p class="empty-hint">在下方输入消息开始对话（流式输出）</p>
+      </main>
+      <div class="input-area">
+        <div class="input-row">
+          <textarea id="input" placeholder="输入消息…" rows="1"></textarea>
+          <button type="button" id="send">发送</button>
+        </div>
+        <p class="status" id="status"></p>
+      </div>
     </div>
-  </header>
-  <main class="messages" id="messages">
-    <p class="empty-hint">在下方输入消息开始对话（流式输出）</p>
-  </main>
-  <div class="input-area">
-    <div class="input-row">
-      <textarea id="input" placeholder="输入消息…" rows="1"></textarea>
-      <button type="button" id="send">发送</button>
-    </div>
-    <p class="status" id="status"></p>
   </div>
 
   <!-- MCP 配置模态框 -->
@@ -72,6 +89,6 @@
     </div>
   </div>
 
-  <script src="/assets/app.js"></script>
+  <script src="/assets/app.js?v=3"></script>
 </body>
 </html>
