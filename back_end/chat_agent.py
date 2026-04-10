@@ -130,6 +130,26 @@ def get_agent(skills_base: Optional[Path] = None, provider: str = "openai", mode
     return _agent
 
 
+def reload_skills(skills_base: Optional[Path] = None, provider: str = "openai",
+                  model_id: Optional[str] = None, api_key: Optional[str] = None) -> int:
+    """热重载 Skills：重新扫描目录、重建 Agent 实例，返回新发现的 Skill 数量。
+
+    不会重启服务器进程，已有 HTTP 连接和正在进行的对话不会中断。
+    后续新对话将使用新的 Agent（含更新后的 skills）。
+    """
+    global _agent, _agent_skills_base
+    base = Path(skills_base or _agent_skills_base or ".").resolve()
+    logger.info("开始热重载 Skills，扫描路径: %s", base)
+
+    _agent = _build_agent(base, provider=provider, model_id=model_id, api_key=api_key)
+    _agent_skills_base = base
+
+    # 返回当前 skill 数量（从 discover 获取）
+    skill_count = len(discover_skills_from_dirs(base))
+    logger.info("Skills 热重载完成，共 %d 个 Skill", skill_count)
+    return skill_count
+
+
 def get_thread_messages(thread_id: str) -> List[dict]:
     """从 checkpointer 中获取指定 thread 的消息历史，返回前端格式。"""
     checkpointer = _get_checkpointer()

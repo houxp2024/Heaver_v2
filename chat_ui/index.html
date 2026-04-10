@@ -25,6 +25,7 @@
         <button type="button" id="sidebarToggle" class="sidebar-toggle" title="切换侧边栏">☰</button>
         <h1>Skills 智能体 · 聊天</h1>
         <div class="header-actions">
+          <button type="button" id="skillsBtn" class="config-btn" title="Skills 管理">🧩 Skills</button>
           <button type="button" id="workspaceBtn" class="config-btn" title="工作区文件管理">📁 工作区</button>
           <button type="button" id="configBtn" class="config-btn" title="MCP 服务器配置">⚙️ MCP 配置</button>
         </div>
@@ -85,6 +86,54 @@
       <div class="modal-footer">
         <div class="workspace-info" id="workspaceInfo"></div>
         <button type="button" id="closeWorkspace" class="btn-secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills 管理模态框 -->
+  <div id="skillsModal" class="modal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2>Skills 管理</h2>
+        <button type="button" class="modal-close" id="closeSkillsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="skills-toolbar">
+          <div class="skills-toolbar-info">
+            <span id="skillsCount"></span>
+            <span id="skillsPendingHint" class="skills-pending-hint" style="display:none">（有未保存的变更）</span>
+          </div>
+          <div class="skills-toolbar-actions">
+            <button type="button" id="uploadSkillBtn" class="btn-secondary">📤 上传 Skill (zip)</button>
+          </div>
+        </div>
+        <div id="skillsList" class="skills-list">
+          <p class="loading">加载中...</p>
+        </div>
+        <!-- Skill 文件浏览面板 -->
+        <div id="skillFilesPanel" class="skill-files-panel" style="display:none">
+          <div class="skill-files-header">
+            <h3 id="skillFilesPanelTitle"></h3>
+            <div class="skill-files-header-actions">
+              <button type="button" id="skillGoUp" class="btn-small">⬆️ 上级目录</button>
+              <button type="button" id="closeSkillFiles" class="btn-small">📋 返回列表</button>
+            </div>
+          </div>
+          <div id="skillFilesList" class="file-list"></div>
+        </div>
+        <!-- 文件内容预览面板 -->
+        <div id="skillPreviewPanel" class="skill-preview-panel" style="display:none">
+          <div class="skill-preview-header">
+            <h3 id="skillPreviewTitle"></h3>
+            <button type="button" id="closeSkillPreview" class="btn-small">↩️ 返回</button>
+          </div>
+          <pre class="skill-preview-content" id="skillPreviewContent"></pre>
+        </div>
+        <input type="file" id="skillFileInput" accept=".zip" style="display: none;">
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="discardSkills" class="btn-secondary">取消变更</button>
+        <button type="button" id="applySkills" class="btn-primary" disabled>保存并生效</button>
       </div>
     </div>
   </div>

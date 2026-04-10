@@ -680,6 +680,396 @@
     }
   });
 
+  // ========================================
+  // Skills 管理
+  // ========================================
+  var skillsBtn = document.getElementById("skillsBtn");
+  var skillsModal = document.getElementById("skillsModal");
+  var closeSkillsModal = document.getElementById("closeSkillsModal");
+  var uploadSkillBtn = document.getElementById("uploadSkillBtn");
+  var skillFileInput = document.getElementById("skillFileInput");
+  var skillsList = document.getElementById("skillsList");
+  var skillsCount = document.getElementById("skillsCount");
+  var skillsPendingHint = document.getElementById("skillsPendingHint");
+  var applySkills = document.getElementById("applySkills");
+  var discardSkills = document.getElementById("discardSkills");
+  var skillFilesPanel = document.getElementById("skillFilesPanel");
+  var skillFilesPanelTitle = document.getElementById("skillFilesPanelTitle");
+  var skillFilesList = document.getElementById("skillFilesList");
+  var closeSkillFiles = document.getElementById("closeSkillFiles");
+  var skillGoUp = document.getElementById("skillGoUp");
+  var skillPreviewPanel = document.getElementById("skillPreviewPanel");
+  var skillPreviewTitle = document.getElementById("skillPreviewTitle");
+  var skillPreviewContent = document.getElementById("skillPreviewContent");
+  var closeSkillPreview = document.getElementById("closeSkillPreview");
+
+  var skillsData = [];
+  var currentSkillSubpath = ""; // 当前浏览的 skill 子路径
+  var currentBrowsingSkill = ""; // 当前正在浏览的 skill 名称
+
+  function openSkillsModal() {
+    skillsModal.classList.add("show");
+    skillFilesPanel.style.display = "none";
+    skillPreviewPanel.style.display = "none";
+    skillsList.style.display = "";
+    loadSkillsList();
+  }
+
+  function closeSkillsModalFn() {
+    skillsModal.classList.remove("show");
+  }
+
+  function loadSkillsList() {
+    skillsList.innerHTML = '<p class="loading">加载中...</p>';
+    fetch(API_BASE + "/api/skills")
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        skillsData = data.skills || [];
+        var hasPending = data.has_pending || false;
+        renderSkillsList(skillsData, hasPending);
+      })
+      .catch(function (err) {
+        skillsList.innerHTML = '<p class="error">加载失败: ' + err.message + '</p>';
+      });
+  }
+
+  function renderSkillsList(skills, hasPending) {
+    // 更新计数和 pending 提示
+    var existCount = skills.filter(function (s) { return s.status !== "pending_delete"; }).length;
+    skillsCount.textContent = "共 " + existCount + " 个 Skill";
+    skillsPendingHint.style.display = hasPending ? "" : "none";
+    applySkills.disabled = !hasPending;
+
+    if (skills.length === 0) {
+      skillsList.innerHTML = '<p class="empty">暂无 Skills</p>';
+      return;
+    }
+
+    var html = '<div class="skills-cards">';
+    skills.forEach(function (skill) {
+      var statusClass = "skill-status-" + skill.status;
+      var statusLabel = "";
+      if (skill.status === "pending_add") statusLabel = '<span class="skill-badge skill-badge-add">待新增</span>';
+      else if (skill.status === "pending_delete") statusLabel = '<span class="skill-badge skill-badge-delete">待删除</span>';
+
+      html += '<div class="skill-card ' + statusClass + '" data-skill-name="' + escapeHtml(skill.name) + '">' +
+        '<div class="skill-card-header">' +
+          '<div class="skill-card-name">🧩 ' + escapeHtml(skill.name) + ' ' + statusLabel + '</div>' +
+          '<div class="skill-card-actions">';
+
+      if (skill.status !== "pending_delete") {
+        html += '<button class="btn-small" data-action="download-skill" data-skill="' + escapeHtml(skill.name) + '">📥 下载</button> ';
+        html += '<button class="btn-small btn-danger" data-action="delete-skill" data-skill="' + escapeHtml(skill.name) + '">🗑️ 删除</button>';
+      } else {
+        html += '<span class="skill-deleted-hint">将在保存后删除</span>';
+      }
+
+      html += '</div></div>';
+      if (skill.description) {
+        html += '<div class="skill-card-desc">' + escapeHtml(skill.description) + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+    skillsList.innerHTML = html;
+
+    // 绑定卡片整体点击 → 进入浏览
+    skillsList.querySelectorAll(".skill-card").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        // 如果点击的是操作按钮则不触发
+        if (e.target.closest("[data-action]")) return;
+        var skillName = this.getAttribute("data-skill-name");
+        if (skillName) browseSkillFiles(skillName);
+      });
+    });
+
+    // 绑定操作按钮
+    skillsList.querySelectorAll("[data-action]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var action = this.getAttribute("data-action");
+        var skillName = this.getAttribute("data-skill");
+        if (action === "download-skill") downloadSkill(skillName);
+        else if (action === "delete-skill") deleteSkill(skillName);
+      });
+    });
+  }
+
+  function browseSkillFiles(skillName, subpath) {
+    subpath = subpath || "";
+    currentSkillSubpath = subpath;
+    currentBrowsingSkill = skillName;
+    skillsList.style.display = "none";
+    skillPreviewPanel.style.display = "none";
+    skillFilesPanel.style.display = "";
+    // 更新标题：显示面包屑路径
+    renderSkillBreadcrumb(skillName, subpath);
+    skillFilesList.innerHTML = '<p class="loading">加载中...</p>';
+
+    var url = API_BASE + "/api/skills/" + encodeURIComponent(skillName) + "/files";
+    if (subpath) url += "?subpath=" + encodeURIComponent(subpath);
+
+    fetch(url)
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        renderSkillFilesList(skillName, data.items || []);
+      })
+      .catch(function (err) {
+        skillFilesList.innerHTML = '<p class="error">加载失败: ' + err.message + '</p>';
+      });
+  }
+
+  function renderSkillBreadcrumb(skillName, subpath) {
+    var parts = subpath ? subpath.split("/").filter(Boolean) : [];
+    var html = '<span class="skill-breadcrumb-item" data-subpath="">' + escapeHtml(skillName) + '</span>';
+    var pathSoFar = "";
+    parts.forEach(function (part) {
+      pathSoFar = pathSoFar ? pathSoFar + "/" + part : part;
+      html += ' / <span class="skill-breadcrumb-item" data-subpath="' + escapeHtml(pathSoFar) + '">' + escapeHtml(part) + '</span>';
+    });
+    skillFilesPanelTitle.innerHTML = html;
+
+    skillFilesPanelTitle.querySelectorAll(".skill-breadcrumb-item").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var sp = this.getAttribute("data-subpath");
+        browseSkillFiles(skillName, sp);
+      });
+    });
+  }
+
+  function renderSkillFilesList(skillName, items) {
+    if (items.length === 0) {
+      skillFilesList.innerHTML = '<p class="empty">文件夹为空</p>';
+      return;
+    }
+
+    var html = '<table class="file-table"><thead><tr>' +
+      '<th>名称</th><th>类型</th><th>大小</th><th>操作</th>' +
+      '</tr></thead><tbody>';
+
+    items.forEach(function (item) {
+      var icon = item.type === "directory" ? "📁" : "📄";
+      var size = item.size !== null && item.size !== undefined ? formatFileSize(item.size) : "-";
+      html += '<tr>' +
+        '<td class="file-name">' + icon + ' ';
+      if (item.type === "directory") {
+        html += '<span class="file-link" data-action="enter-dir" data-skill="' + escapeHtml(skillName) + '" data-subpath="' + escapeHtml(item.path) + '">' + escapeHtml(item.name) + '</span>';
+      } else {
+        html += escapeHtml(item.name);
+      }
+      html += '</td>' +
+        '<td>' + (item.type === "directory" ? "文件夹" : "文件") + '</td>' +
+        '<td>' + size + '</td>' +
+        '<td class="file-actions">';
+      if (item.type === "file") {
+        html += '<button class="btn-small" data-action="preview" data-skill="' + escapeHtml(skillName) + '" data-file="' + escapeHtml(item.path) + '">预览</button> ';
+        html += '<button class="btn-small" data-action="dl" data-skill="' + escapeHtml(skillName) + '" data-file="' + escapeHtml(item.path) + '">下载</button>';
+      } else {
+        html += '<button class="btn-small" data-action="enter-dir" data-skill="' + escapeHtml(skillName) + '" data-subpath="' + escapeHtml(item.path) + '">打开</button>';
+      }
+      html += '</td></tr>';
+    });
+
+    html += '</tbody></table>';
+    skillFilesList.innerHTML = html;
+
+    skillFilesList.querySelectorAll("[data-action='dl']").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var sn = this.getAttribute("data-skill");
+        var fp = this.getAttribute("data-file");
+        var url = API_BASE + "/api/skills/" + encodeURIComponent(sn) + "/download?file=" + encodeURIComponent(fp);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = fp.split("/").pop();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    });
+
+    skillFilesList.querySelectorAll("[data-action='preview']").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var sn = this.getAttribute("data-skill");
+        var fp = this.getAttribute("data-file");
+        previewSkillFile(sn, fp);
+      });
+    });
+
+    skillFilesList.querySelectorAll("[data-action='enter-dir']").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var sn = this.getAttribute("data-skill");
+        var sp = this.getAttribute("data-subpath");
+        browseSkillFiles(sn, sp);
+      });
+    });
+  }
+
+  function previewSkillFile(skillName, filePath) {
+    skillFilesPanel.style.display = "none";
+    skillPreviewPanel.style.display = "";
+    skillPreviewTitle.textContent = filePath;
+    skillPreviewContent.textContent = "加载中...";
+
+    fetch(API_BASE + "/api/skills/" + encodeURIComponent(skillName) + "/preview?file=" + encodeURIComponent(filePath))
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.previewable) {
+          skillPreviewContent.textContent = data.content;
+        } else {
+          skillPreviewContent.textContent = "无法预览: " + (data.reason || "不支持的文件类型");
+          skillPreviewContent.classList.add("preview-error");
+        }
+      })
+      .catch(function (err) {
+        skillPreviewContent.textContent = "加载失败: " + err.message;
+        skillPreviewContent.classList.add("preview-error");
+      });
+  }
+
+  function downloadSkill(skillName) {
+    var url = API_BASE + "/api/skills/" + encodeURIComponent(skillName) + "/download";
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = skillName + ".zip";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function deleteSkill(skillName) {
+    if (!confirm('确定要删除 Skill "' + skillName + '" 吗？\n（点击「保存并生效」后才会真正删除）')) return;
+    fetch(API_BASE + "/api/skills/" + encodeURIComponent(skillName), {
+      method: "DELETE"
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.success) loadSkillsList();
+      })
+      .catch(function (err) {
+        alert("操作失败: " + err.message);
+      });
+  }
+
+  function uploadSkill() {
+    skillFileInput.click();
+  }
+
+  function handleSkillFileSelect(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    if (!file.name.endsWith(".zip")) {
+      alert("请选择 .zip 格式的文件");
+      skillFileInput.value = "";
+      return;
+    }
+
+    var formData = new FormData();
+    formData.append("file", file);
+
+    skillsList.innerHTML = '<p class="loading">正在上传并校验...</p>';
+
+    fetch(API_BASE + "/api/skills/upload", {
+      method: "POST",
+      body: formData
+    })
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (d) { throw new Error(d.detail || "上传失败"); });
+        return res.json();
+      })
+      .then(function (data) {
+        if (data.success) {
+          loadSkillsList();
+        }
+        skillFileInput.value = "";
+      })
+      .catch(function (err) {
+        alert("上传失败: " + err.message);
+        skillFileInput.value = "";
+        loadSkillsList();
+      });
+  }
+
+  function applySkillChanges() {
+    if (!confirm("确认保存变更？\n将应用所有待新增和待删除操作，并重载 Agent。")) return;
+    applySkills.disabled = true;
+    applySkills.textContent = "正在保存...";
+
+    fetch(API_BASE + "/api/skills/staging/apply", {
+      method: "POST"
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.success) {
+          var msg = "保存成功！当前共 " + data.total_skills + " 个 Skill。";
+          if (data.applied_deletes.length) msg += "\n删除: " + data.applied_deletes.join(", ");
+          if (data.applied_uploads.length) msg += "\n新增: " + data.applied_uploads.join(", ");
+          alert(msg);
+          loadSkillsList();
+        } else {
+          alert("保存失败");
+        }
+        applySkills.textContent = "保存并生效";
+      })
+      .catch(function (err) {
+        alert("保存失败: " + err.message);
+        applySkills.textContent = "保存并生效";
+        applySkills.disabled = false;
+      });
+  }
+
+  function discardSkillChanges() {
+    if (!confirm("确认取消所有未保存的变更？")) return;
+    fetch(API_BASE + "/api/skills/staging/discard", {
+      method: "POST"
+    })
+      .then(function (res) { return res.json(); })
+      .then(function () {
+        loadSkillsList();
+      })
+      .catch(function (err) {
+        alert("操作失败: " + err.message);
+      });
+  }
+
+  skillsBtn.addEventListener("click", openSkillsModal);
+  closeSkillsModal.addEventListener("click", closeSkillsModalFn);
+  uploadSkillBtn.addEventListener("click", uploadSkill);
+  skillFileInput.addEventListener("change", handleSkillFileSelect);
+  applySkills.addEventListener("click", applySkillChanges);
+  discardSkills.addEventListener("click", discardSkillChanges);
+  closeSkillFiles.addEventListener("click", function () {
+    skillFilesPanel.style.display = "none";
+    skillPreviewPanel.style.display = "none";
+    skillsList.style.display = "";
+  });
+
+  skillGoUp.addEventListener("click", function () {
+    if (!currentBrowsingSkill) return;
+    if (!currentSkillSubpath) {
+      // 已在 skill 根目录，返回列表
+      skillFilesPanel.style.display = "none";
+      skillPreviewPanel.style.display = "none";
+      skillsList.style.display = "";
+      return;
+    }
+    // 上级目录
+    var parts = currentSkillSubpath.split("/").filter(Boolean);
+    parts.pop();
+    var parentPath = parts.join("/");
+    browseSkillFiles(currentBrowsingSkill, parentPath);
+  });
+
+  closeSkillPreview.addEventListener("click", function () {
+    skillPreviewPanel.style.display = "none";
+    skillPreviewContent.classList.remove("preview-error");
+    skillFilesPanel.style.display = "";
+  });
+
+  // 点击模态框外部关闭
+  skillsModal.addEventListener("click", function (e) {
+    if (e.target === skillsModal) closeSkillsModalFn();
+  });
+
   // ── 页面加载时初始化对话列表 ──
   loadThreadList();
 })();

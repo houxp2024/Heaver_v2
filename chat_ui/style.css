@@ -569,3 +569,220 @@ body {
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+
+/* ── Skills 管理 ── */
+.skills-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.skills-toolbar-info {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.skills-pending-hint {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.skills-toolbar-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.skills-toolbar-actions .btn-secondary {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* Skills card list */
+.skills-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skill-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  transition: opacity 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+
+.skill-card:hover {
+  border-color: var(--accent);
+}
+
+.skill-card.skill-status-pending_delete {
+  opacity: 0.5;
+  border-color: #c44;
+  background: #fef5f5;
+}
+
+.skill-card.skill-status-pending_add {
+  border-color: #3a3;
+  background: #f5fef5;
+}
+
+.skill-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skill-card-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-card-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.skill-card-desc {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Skill status badges */
+.skill-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-weight: 500;
+  vertical-align: middle;
+  margin-left: 0.3rem;
+}
+
+.skill-badge-add {
+  background: #d4edda;
+  color: #155724;
+}
+
+.skill-badge-delete {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.skill-deleted-hint {
+  font-size: 0.8rem;
+  color: #c44;
+  font-style: italic;
+}
+
+/* Skill files panel */
+.skill-files-panel {
+  margin-top: 0.5rem;
+}
+
+.skill-files-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.skill-files-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-files-header-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.skill-breadcrumb-item {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.skill-breadcrumb-item:hover {
+  text-decoration: underline;
+}
+
+.skill-breadcrumb-item:last-child {
+  color: var(--text);
+  cursor: default;
+}
+
+.skill-breadcrumb-item:last-child:hover {
+  text-decoration: none;
+}
+
+/* Skills modal footer - save button highlight */
+.modal-footer .btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Skill file preview panel */
+.skill-preview-panel {
+  margin-top: 0.5rem;
+}
+
+.skill-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.skill-preview-header h3 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: monospace;
+  color: var(--text-muted);
+}
+
+.skill-preview-content {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 1rem;
+  border-radius: var(--radius);
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow: auto;
+  max-height: 400px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 4;
+}
+
+.skill-preview-content.preview-error {
+  background: #fef5f5;
+  color: #c44;
+  font-family: inherit;
+  text-align: center;
+  padding: 2rem;
+}
